@@ -10,9 +10,12 @@
     "lint": "next lint",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "db:setup": "node scripts/setup-db.mjs"
+    "db:setup": "node scripts/setup-db.mjs",
+    "db:claim": "node scripts/claim-listings.mjs"
   },
   "dependencies": {
+    "@clerk/localizations": "^4.14.2",
+    "@clerk/nextjs": "^6.39.6",
     "next": "14.2.35",
     "postgres": "3.4.5",
     "react": "18.3.1",

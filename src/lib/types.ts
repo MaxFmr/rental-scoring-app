@@ -28,10 +28,23 @@ export type GuarantorType =
   | "gli" // Éligible à la Garantie Loyers Impayés (assurance)
   | "bank"; // Caution bancaire / dépôt bloqué
 
+/**
+ * Lifecycle state of a listing.
+ *
+ * `archived` keeps the listing and its applications readable by the owner but
+ * stops accepting new ones — a landlord who found a tenant should not lose the
+ * file they used to decide.
+ */
+export type ListingStatus = "open" | "archived";
+
 /** A rental listing created by the landlord ("mise en location"). */
 export interface Listing {
   id: string;
   createdAt: string; // ISO date
+
+  /** Clerk user id of the landlord. Scopes every owner-facing query. */
+  ownerId: string;
+  status: ListingStatus;
 
   title: string;
   propertyType: "maison" | "appartement";

@@ -32,6 +32,7 @@ const STANDARD_DOCUMENTS = [
 const demoListing = {
   id: "demo-maison-nantes",
   createdAt: "2026-02-01T09:00:00.000Z",
+  status: "open",
   title: "Maison 4 pièces avec jardin",
   propertyType: "maison",
   city: "Nantes",
@@ -121,6 +122,9 @@ try {
       created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
       data        JSONB NOT NULL
     )`;
+  await sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS owner_id TEXT`;
+  await sql`ALTER TABLE listings ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'open'`;
+  await sql`CREATE INDEX IF NOT EXISTS listings_owner_id_idx ON listings (owner_id)`;
   await sql`
     CREATE TABLE IF NOT EXISTS applications (
       id          TEXT PRIMARY KEY,
@@ -130,9 +134,11 @@ try {
     )`;
   await sql`CREATE INDEX IF NOT EXISTS applications_listing_id_idx ON applications (listing_id)`;
 
+  // owner_id stays NULL: the demo listing belongs to nobody until a real
+  // account claims it with `npm run db:claim`.
   await sql`
-    INSERT INTO listings (id, created_at, data)
-    VALUES (${demoListing.id}, ${demoListing.createdAt}, ${sql.json(demoListing)})
+    INSERT INTO listings (id, created_at, status, data)
+    VALUES (${demoListing.id}, ${demoListing.createdAt}, 'open', ${sql.json(demoListing)})
     ON CONFLICT (id) DO NOTHING`;
 
   for (const app of demoApplications) {

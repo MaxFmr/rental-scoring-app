@@ -23,6 +23,9 @@ body {
   .btn-secondary {
     @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
   }
+  .btn-danger {
+    @apply btn border border-rose-200 bg-white text-rose-700 hover:bg-rose-50;
+  }
   .label {
     @apply mb-1 block text-sm font-medium text-slate-700;
   }
