@@ -361,7 +361,8 @@ export function TenantForm({
         <section className="card p-6">
           <h2 className="text-lg font-semibold text-slate-900">Pièces justificatives</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Cochez les pièces que vous pouvez fournir. Un dossier complet est mieux classé.
+            Cochez les pièces que vous pouvez fournir. Un dossier complet permet au propriétaire
+            d’étudier votre candidature sans revenir vers vous.
           </p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {requiredDocuments.map((doc) => (

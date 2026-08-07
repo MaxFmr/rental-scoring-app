@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { TenantForm } from "@/components/TenantForm";
@@ -5,6 +6,22 @@ import { getListing } from "@/lib/db";
 import { formatEuro } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Overrides the root metadata, whose title ("LocaScore — … scoring locataires")
+ * would announce in the browser tab that the candidate is being scored.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: { id: string };
+}): Promise<Metadata> {
+  const listing = await getListing(params.id);
+  return {
+    title: listing ? `Dossier de candidature — ${listing.title}` : "Dossier de candidature",
+    description: "Déposez votre dossier de candidature pour ce logement.",
+  };
+}
 
 /**
  * The tenant side of the product: public, reached through the shareable link.
