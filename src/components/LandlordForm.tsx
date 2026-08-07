@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { DEFAULT_WEIGHTS, STANDARD_DOCUMENTS, type ScoringWeights } from "@/lib/types";
+import { DEFAULT_WEIGHTS, STANDARD_DOCUMENTS, type Listing, type ScoringWeights } from "@/lib/types";
 
 const WEIGHT_LABELS: Record<keyof ScoringWeights, string> = {
   affordability: "Solvabilité",
@@ -13,26 +13,36 @@ const WEIGHT_LABELS: Record<keyof ScoringWeights, string> = {
   duration: "Durée d’engagement",
 };
 
-export function LandlordForm() {
+/**
+ * Publishing and editing a listing take exactly the same fields, so one form
+ * serves both. Passing `listing` switches it to edit mode; the only differences
+ * are the initial values, the HTTP verb, and the wording.
+ */
+export function LandlordForm({ listing }: { listing?: Listing }) {
   const router = useRouter();
+  const isEdit = listing !== undefined;
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
   const [form, setForm] = useState({
-    title: "",
-    propertyType: "maison" as "maison" | "appartement",
-    city: "",
-    postalCode: "",
-    surface: 90,
-    rooms: 4,
-    rent: 1000,
-    deposit: 1000,
-    availableFrom: "",
-    description: "",
-    minSolvencyRatio: 3,
+    title: listing?.title ?? "",
+    propertyType: (listing?.propertyType ?? "maison") as "maison" | "appartement",
+    city: listing?.city ?? "",
+    postalCode: listing?.postalCode ?? "",
+    surface: listing?.surface ?? 90,
+    rooms: listing?.rooms ?? 4,
+    rent: listing?.rent ?? 1000,
+    deposit: listing?.deposit ?? 1000,
+    availableFrom: listing?.availableFrom ?? "",
+    description: listing?.description ?? "",
+    minSolvencyRatio: listing?.minSolvencyRatio ?? 3,
   });
-  const [weights, setWeights] = useState<ScoringWeights>({ ...DEFAULT_WEIGHTS });
-  const [documents, setDocuments] = useState<string[]>([...STANDARD_DOCUMENTS]);
+  const [weights, setWeights] = useState<ScoringWeights>({
+    ...(listing?.weights ?? DEFAULT_WEIGHTS),
+  });
+  const [documents, setDocuments] = useState<string[]>([
+    ...(listing?.requiredDocuments ?? STANDARD_DOCUMENTS),
+  ]);
 
   const weightTotal = useMemo(
     () => Object.values(weights).reduce((a, b) => a + b, 0) || 1,
@@ -54,8 +64,8 @@ export function LandlordForm() {
     setSubmitting(true);
     setErrors([]);
 
-    const res = await fetch("/api/listings", {
-      method: "POST",
+    const res = await fetch(isEdit ? `/api/listings/${listing.id}` : "/api/listings", {
+      method: isEdit ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...form, weights, requiredDocuments: documents }),
     });
@@ -67,8 +77,8 @@ export function LandlordForm() {
       return;
     }
 
-    const { listing } = await res.json();
-    router.push(`/listings/${listing.id}`);
+    const { listing: saved } = await res.json();
+    router.push(`/listings/${saved.id}`);
     router.refresh();
   }
 
@@ -290,8 +300,24 @@ export function LandlordForm() {
       </section>
 
       <div className="flex justify-end gap-3">
+        {isEdit && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => router.push(`/listings/${listing.id}`)}
+            disabled={submitting}
+          >
+            Annuler
+          </button>
+        )}
         <button type="submit" className="btn-primary" disabled={submitting}>
-          {submitting ? "Publication…" : "Publier le bien"}
+          {isEdit
+            ? submitting
+              ? "Enregistrement…"
+              : "Enregistrer les modifications"
+            : submitting
+              ? "Publication…"
+              : "Publier le bien"}
         </button>
       </div>
     </form>

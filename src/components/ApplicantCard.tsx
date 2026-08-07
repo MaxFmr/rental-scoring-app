@@ -6,6 +6,7 @@ import {
   type ScoreResult,
 } from "@/lib/types";
 import { formatEuro, formatPercent } from "@/lib/format";
+import { DeleteApplicationButton } from "./DeleteApplicationButton";
 import { DimensionBar } from "./DimensionBar";
 import { FlagPill } from "./FlagPill";
 import { ScoreBadge } from "./ScoreBadge";
@@ -93,6 +94,14 @@ export function ApplicantCard({
               “{application.message}”
             </blockquote>
           )}
+
+          <div className="mt-4 flex justify-end border-t border-slate-100 pt-3">
+            <DeleteApplicationButton
+              listingId={listing.id}
+              applicationId={application.id}
+              applicantName={application.applicantName}
+            />
+          </div>
         </div>
       </div>
     </article>
