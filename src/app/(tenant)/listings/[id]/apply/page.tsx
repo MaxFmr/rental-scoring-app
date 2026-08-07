@@ -17,7 +17,7 @@ export default async function ApplyPage({ params }: { params: { id: string } }) 
   if (!listing) notFound();
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <div className="card p-6">
         <h1 className="text-2xl font-bold text-slate-900">Candidater — {listing.title}</h1>
         <p className="mt-1 text-slate-500">
