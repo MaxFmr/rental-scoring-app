@@ -1,0 +1,35 @@
+{
+  "name": "rental-scoring-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mise en location d'une maison : formulaire propriétaire, formulaire locataire, classement et scoring des candidats.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "db:setup": "node scripts/setup-db.mjs"
+  },
+  "dependencies": {
+    "next": "14.2.35",
+    "postgres": "3.4.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.7.4",
+    "@types/react": "18.3.11",
+    "@types/react-dom": "18.3.0",
+    "autoprefixer": "10.4.20",
+    "eslint": "8.57.1",
+    "eslint-config-next": "14.2.35",
+    "postcss": "8.4.47",
+    "tailwindcss": "3.4.13",
+    "typescript": "5.6.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
