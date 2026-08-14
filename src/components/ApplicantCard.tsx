@@ -20,6 +20,31 @@ function KeyPoint({ label, value }: { label: string; value: string }) {
   );
 }
 
+/**
+ * Pièce du dossier, telle que déclarée par le candidat.
+ *
+ * Le candidat coche ce qu'il peut fournir : la carte doit donc dire quelles
+ * pièces manquent, pas seulement combien — c'est ce qui rend la relance
+ * actionnable ("il vous manque l'avis d'imposition").
+ */
+function DocumentItem({ label, provided }: { label: string; provided: boolean }) {
+  return (
+    <li
+      className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${
+        provided ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-900"
+      }`}
+    >
+      <span aria-hidden className="mt-px font-semibold">
+        {provided ? "✓" : "✗"}
+      </span>
+      <span>
+        <span className="sr-only">{provided ? "Fourni : " : "Manquant : "}</span>
+        {label}
+      </span>
+    </li>
+  );
+}
+
 export function ApplicantCard({
   rank,
   application,
@@ -31,6 +56,12 @@ export function ApplicantCard({
   score: ScoreResult;
   listing: Listing;
 }) {
+  // La validation filtre déjà documentsProvided sur les pièces demandées, donc
+  // le décompte suit toujours la liste courante du bien.
+  const providedSet = new Set(application.documentsProvided);
+  const providedCount = listing.requiredDocuments.filter((doc) => providedSet.has(doc)).length;
+  const missingCount = listing.requiredDocuments.length - providedCount;
+
   return (
     <article className="card p-5">
       <div className="flex items-start gap-4">
@@ -88,6 +119,26 @@ export function ApplicantCard({
               <DimensionBar key={dim.key} dimension={dim} />
             ))}
           </div>
+
+          {/* Pièces justificatives demandées pour ce bien */}
+          {listing.requiredDocuments.length > 0 && (
+            <section className="mt-5 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold text-slate-800">Pièces du dossier</h4>
+                <span className="text-xs text-slate-500">
+                  {providedCount}/{listing.requiredDocuments.length} fournie
+                  {providedCount > 1 ? "s" : ""}
+                  {missingCount > 0 && ` · ${missingCount} manquante${missingCount > 1 ? "s" : ""}`}
+                </span>
+              </div>
+              <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {listing.requiredDocuments.map((doc) => (
+                  <DocumentItem key={doc} label={doc} provided={providedSet.has(doc)} />
+                ))}
+              </ul>
+              <p className="field-hint">Déclaratif : pièces annoncées par le candidat, à vérifier.</p>
+            </section>
+          )}
 
           {application.message && (
             <blockquote className="mt-4 rounded-lg border-l-4 border-slate-200 bg-slate-50 px-4 py-2 text-sm italic text-slate-600">
